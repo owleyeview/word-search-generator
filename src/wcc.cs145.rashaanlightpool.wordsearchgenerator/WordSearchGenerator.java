@@ -126,9 +126,8 @@ public class WordSearchGenerator {
                         placeWord (grid, word, cell, dir);
                         return;
                     }
-                } else {
-                    dir = ((dir + 1) % 8) + 1; // check all 8 directions
                 }
+                dir = (dir % 8) + 1; // try the next of the 8 directions
                 tries++;
             }
             // try the next cell through the rows
@@ -141,8 +140,9 @@ public class WordSearchGenerator {
     public static boolean checkGridBounds(Puzzle puzzle, String word, int cell, int dir) {
         int cellRow = cell / puzzle.getColumns();
         int cellColumn = cell % puzzle.getRows();
-        int checkRow = cellRow + (getGridDirection(dir)).getMoves()[0] * word.length();
-        int checkCol = cellColumn + (getGridDirection(dir)).getMoves()[1] * word.length();
+        // the first letter sits in the starting cell, so the last letter is length - 1 moves away
+        int checkRow = cellRow + (getGridDirection(dir)).getMoves()[0] * (word.length() - 1);
+        int checkCol = cellColumn + (getGridDirection(dir)).getMoves()[1] * (word.length() - 1);
         return (checkRow >= 0 && checkRow < puzzle.getRows())
                 && (checkCol >= 0 && checkCol < puzzle.getColumns());
     }
