@@ -17,10 +17,10 @@ import java.util.*;
 
 public class WordSearchGenerator {
     
-    private final static int GRID_ROWS = 10;
-    private final static int GRID_COLS = 10;
-    private final static int MAX_WORD_SIZE = 10; // max letters per word
-    private final static int NUM_OF_WORDS = 15; // max words per puzzle
+    private final static int GRID_ROWS = 12;
+    private final static int GRID_COLS = 12;
+    private final static int MAX_WORD_SIZE = 12; // max letters per word
+    private final static int NUM_OF_WORDS = 20; // max words per puzzle
     private final static Random RAND = new Random();
 
 
@@ -90,10 +90,18 @@ public class WordSearchGenerator {
     // given a puzzle object, create a new word search puzzle
     public static void generate(Puzzle grid) {
         List<String> words = grid.getWords();
+        // longest words first, since they are the hardest to fit
+        // shuffling first keeps words of the same length in random order
         Collections.shuffle(words);
+        words.sort(Comparator.comparingInt(String::length).reversed());
+        // keep only the words that were actually placed
+        List<String> placedWords = new ArrayList<>();
         for (String word : words) {
-            tryToPlaceWord(grid, word);
+            if (tryToPlaceWord(grid, word)) {
+                placedWords.add(word);
+            }
         }
+        grid.setWords(placedWords);
         // copy words to the solution array
         char [][] s = new char[grid.getRows()][grid.getColumns()];
         for (int i = 0; i < grid.getPuzzle().length; i++) {
@@ -110,9 +118,10 @@ public class WordSearchGenerator {
 
     // Given a puzzle object and a word String,
     // attempts to place the word in the puzzle array
-    public static void tryToPlaceWord(Puzzle grid, String word) {
+    // returns whether the word was placed
+    public static boolean tryToPlaceWord(Puzzle grid, String word) {
         // random cell for the first letter of the word
-        int firstCell = RAND.nextInt(100);
+        int firstCell = RAND.nextInt(GRID_ROWS * GRID_COLS);
         // random direction to try first
         int firstDir = RAND.nextInt(8) + 1;
         int tries = 0;
@@ -124,7 +133,7 @@ public class WordSearchGenerator {
                 if (checkGridBounds(grid, word, cell, dir)) {
                     if (checkCells(grid, word, cell, dir)) { // check all the cells
                         placeWord (grid, word, cell, dir);
-                        return;
+                        return true;
                     }
                 }
                 dir = (dir % 8) + 1; // try the next of the 8 directions
@@ -133,6 +142,7 @@ public class WordSearchGenerator {
             // try the next cell through the rows
             cell = (cell + 1) % (GRID_ROWS * GRID_COLS);
         } while (tries < 6000); // 6000 tries per word
+        return false;
     }
 
     // Given a puzzle object, word String, cell, and direction
